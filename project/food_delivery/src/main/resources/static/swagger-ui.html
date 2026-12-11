@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+    Issue#7 Swagger page for the Food Delivery Calculator REST API (Sprint 4)
+    Harry Abraham 20261207
+
+    Open: http://localhost:8080/swagger-ui.html
+    It reads the API description that Swagger builds at /api/openapi.json
+    (set up in JerseyConfig) and gives a "Try it out" button for every service.
+    Secured service (DELETE): click "Authorize" and paste a token from
+    POST /api/OAuthService/token first.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Food Delivery Calculator API - Swagger</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@4/swagger-ui.css"/>
+    <style>
+        body { margin: 0; }
+        .topbar-food { background: #770711; color: #ffffff; padding: 12px 20px; font-family: sans-serif; }
+        .topbar-food a { color: #fcba03; margin-left: 16px; }
+    </style>
+</head>
+<body>
+<div class="topbar-food">
+    <b>Food Delivery Calculator - REST API (Swagger)</b>
+    <a href="/">Back to the app</a>
+</div>
+<div id="swagger-ui"></div>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@4/swagger-ui-bundle.js"></script>
+<script>
+    window.onload = function () {
+        window.ui = SwaggerUIBundle({
+            url: "/api/openapi.json",
+            dom_id: "#swagger-ui"
+        });
+    };
+</script>
+</body>
+</html>

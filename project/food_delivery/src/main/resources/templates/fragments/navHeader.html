@@ -54,6 +54,21 @@
                         <li><a class="dropdown-item" th:href="@{/report/assessment/score}" href="#">report two</a></li>
                     </ul>
                 </li>
+                <!-- Issue#7 Sprint 4 REST API pages -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle dropdown-toggle-split" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        API
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" th:href="@{/callapi/orders}" href="#">Order API Client</a></li>
+                        <li><a class="dropdown-item" th:href="@{/callapi/graphql}" href="#">GraphQL</a></li>
+                        <li><a class="dropdown-item" th:href="@{/swagger-ui.html}" href="#">Swagger</a></li>
+                        <!-- Assignment 4 20261211 Harry Abraham - external API call -->
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item" th:href="@{/meal}" href="#">Meal Lookup (A4)</a></li>
+                    </ul>
+                </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle dropdown-toggle-split" href="#" role="button" data-bs-toggle="dropdown"
                        aria-expanded="false">

@@ -58,3 +58,78 @@ The report will display:
 - Total Cost
 
 The report will also be written to a file.
+
+## Sprint 4 – Web Service API (Issue #7)
+
+Base address: `http://localhost:8080/api`
+
+### REST services (`/api/FoodDeliveryOrderService/orders`)
+
+| Service | Method and path | Response codes |
+|---|---|---|
+| Get all | `GET /api/FoodDeliveryOrderService/orders` | 200 list of orders, 404 if there are none |
+| Get one | `GET /api/FoodDeliveryOrderService/orders/{id}` | 200 the order, 404 if not found |
+| Add | `POST /api/FoodDeliveryOrderService/orders` (JSON body) | 201 the saved order, **400 Bad Request if a value is missing or invalid** |
+| Update | `PUT /api/FoodDeliveryOrderService/orders/{id}` (JSON body) | 200 the updated order, **400 Bad Request if a value is missing or invalid**, 404 if not found |
+| Delete (secured) | `DELETE /api/FoodDeliveryOrderService/orders/{id}` + header `Authorization: Bearer <token>` | 204 deleted, **401 if the token is missing/invalid/expired**, 404 if not found |
+| Get all (secured) | `GET /api/FoodDeliveryOrderServiceSecure/orders` + header `Authorization: Bearer <token>` | 200 list of orders, **401 if the token is missing/invalid/expired**, 404 if there are none |
+
+Example body for Add (delivery fee and total cost are calculated by the API):
+
+```json
+{"customerName":"Harry","restaurantName":"Pizza Delight","foodSubtotal":25.0,"deliveryDistance":4.0,"tipAmount":3.0}
+```
+
+### OAuth / JWT (`/api/OAuthService/token`)
+
+The secured get all service and the delete service need an OAuth 2 (client credentials) JWT token.
+
+- `POST /api/OAuthService/token` with form body `grant_type=client_credentials`, `client_id=food_delivery_client`, `client_secret=food_delivery_secret_2026`
+- Returns `{"access_token":"...","token_type":"Bearer","expires_in":3600}`
+- Send the token as `Authorization: Bearer <access_token>`. A missing, changed or expired token gets 401 Unauthorized.
+- Settings are in `application.properties` (`oauth.client.id`, `oauth.client.secret`, `jwt.secret`, `jwt.expiry.seconds`).
+
+### Swagger
+
+`http://localhost:8080/swagger-ui.html` (menu **API > Swagger**). API description: `/api/openapi.json`.
+Use **Authorize** to paste a token before trying the secured delete.
+
+### GraphQL
+
+`POST http://localhost:8080/api/graphql` (test page: menu **API > GraphQL**). Schema: `src/main/resources/graphql/schema.graphqls`.
+
+- View all: `{ orders { orderId customerName restaurantName totalCost } }`
+- View one: `{ order(orderId: 1) { orderId customerName totalCost } }`
+- Add: `mutation { addOrder(customerName: "Harry", restaurantName: "Pizza Delight", foodSubtotal: 25.0, deliveryDistance: 4.0, tipAmount: 3.0) { orderId deliveryFee totalCost } }`
+
+### Client application
+
+Menu **API > Order API Client** (`/callapi/orders`) calls every REST service over HTTP and shows the status code and response (get all, get one, add, delete with or without a token).
+
+### Postman
+
+Import `project/Documentation/Sprint4_FoodDelivery_API.postman_collection.json` and run requests 1 to 15 in order. **1. Get token** saves the token used by the secured requests.
+
+### Unit tests
+
+- `FoodDeliveryOrderBOJUnitTest` – delivery fee for 4 km ($6.00); total cost for the example above ($34.00)
+- `FoodDeliveryOrderServiceJUnitTest` (REST) – POST with invalid data returns 400; POST with a valid order returns 201 with total $34.00
+
+## Sprint 5 – Project Finalization (Issue #8)
+
+- **Search on the list page:** **Orders > View Orders** has Customer and Restaurant boxes. Uses the repository method `findByCustomerNameContainingAndRestaurantNameContaining` (part of a name is enough; an empty box matches every order).
+- **Business rules** (`FoodDeliveryOrderValidationBO`, checked on the add/edit page and by the REST and GraphQL add/update services):
+  - Food subtotal must be more than $0.00
+  - Delivery distance can not be negative
+  - Tip amount can not be negative
+  - Tip amount can not be more than the food subtotal
+- **Formatting:** the order list and the add/edit form were tidied up.
+- **Standards:** `FoodDeliveryOrderController` has Javadoc on every method.
+- **Unit tests:** 4 in total, 2 for the calculation (`FoodDeliveryOrderBOJUnitTest`) and 2 for the REST API (`FoodDeliveryOrderServiceJUnitTest`).
+
+## Assignment 4 – External API
+
+Menu **API > Meal Lookup (A4)** (`/meal`). The user types a meal name (example: pizza). The app calls the free meal API **TheMealDB** (`https://www.themealdb.com/api/json/v1/1/search.php?s=`; no API key needed) and shows every attribute of each meal found: meal ID, name, category, cuisine, tags, ingredients with amounts, instructions, picture, video link and recipe source.
+
+Code: `ExternalApiController`, `MealApiProcessor` (calls the API and reads the JSON), `Meal` and `ExternalApiEntity`, page `templates/externalapi/meal.html`.
+

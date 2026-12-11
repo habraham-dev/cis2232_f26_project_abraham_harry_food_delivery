@@ -1,0 +1,454 @@
+{
+  "info": {
+    "name": "Food Delivery Calculator API - Sprint 4 (Issue #7)",
+    "description": "CIS2232 Sprint 4 - Harry Abraham. Start the app first, then run the requests in order (1 gets the token used by the secured requests). Updated 20261211: update (PUT) service and secured get all added.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get token (OAuth client credentials)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "key": "client_id",
+              "value": "food_delivery_client"
+            },
+            {
+              "key": "client_secret",
+              "value": "food_delivery_secret_2026"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/OAuthService/token"
+      }
+    },
+    {
+      "name": "2. Get all orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders"
+      }
+    },
+    {
+      "name": "3. Add order (valid) - 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"newOrderId\", pm.response.json().orderId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Harry\",\n  \"restaurantName\": \"Pizza Delight\",\n  \"foodSubtotal\": 25.0,\n  \"deliveryDistance\": 4.0,\n  \"tipAmount\": 3.0\n}"
+        },
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders"
+      }
+    },
+    {
+      "name": "4. Get one order (the one just added)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "5. Add order (invalid data) - 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"restaurantName\": \"Pizza Delight\",\n  \"foodSubtotal\": 25.0,\n  \"deliveryDistance\": 4.0,\n  \"tipAmount\": -3.0\n}"
+        },
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders"
+      }
+    },
+    {
+      "name": "6. Update order (valid) - 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Total cost recalculated ($36.00)\", function () { pm.expect(pm.response.json().totalCost).to.eql(36.0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Harry\",\n  \"restaurantName\": \"Pizza Delight\",\n  \"foodSubtotal\": 25.0,\n  \"deliveryDistance\": 4.0,\n  \"tipAmount\": 5.0\n}"
+        },
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "7. Update order (invalid data) - 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Harry\",\n  \"restaurantName\": \"Pizza Delight\",\n  \"foodSubtotal\": 25.0,\n  \"deliveryDistance\": 4.0,\n  \"tipAmount\": -5.0\n}"
+        },
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "8. Get all orders SECURED with NO token - 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderServiceSecure/orders"
+      }
+    },
+    {
+      "name": "9. Get all orders SECURED with VALID token - 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderServiceSecure/orders"
+      }
+    },
+    {
+      "name": "10. Delete order with NO token - 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "11. Delete order with FAKE token - 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "abc.def.ghi",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "12. Delete order with VALID token - 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/{{newOrderId}}"
+      }
+    },
+    {
+      "name": "13. Get one order that does not exist - 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/FoodDeliveryOrderService/orders/999999"
+      }
+    },
+    {
+      "name": "14. GraphQL - view all orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query {\n  orders {\n    orderId\n    customerName\n    restaurantName\n    totalCost\n  }\n}",
+            "variables": ""
+          }
+        },
+        "url": "{{baseUrl}}/graphql"
+      }
+    },
+    {
+      "name": "15. GraphQL - add an order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation {\n  addOrder(customerName: \"Harry\", restaurantName: \"Pizza Delight\",\n           foodSubtotal: 25.0, deliveryDistance: 4.0, tipAmount: 3.0) {\n    orderId\n    deliveryFee\n    totalCost\n  }\n}",
+            "variables": ""
+          }
+        },
+        "url": "{{baseUrl}}/graphql"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "newOrderId",
+      "value": "1"
+    }
+  ]
+}

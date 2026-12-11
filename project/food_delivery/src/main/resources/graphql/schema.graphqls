@@ -1,0 +1,29 @@
+# Issue#7 GraphQL schema for the Food Delivery Calculator (Sprint 4)
+# Harry Abraham 20261207
+#
+# Query    = view orders (all, or one by id)
+# Mutation = add an order (delivery fee and total cost are calculated for you)
+
+type Query {
+    orders: [FoodDeliveryOrder]
+    order(orderId: Int!): FoodDeliveryOrder
+}
+
+type Mutation {
+    addOrder(customerName: String!,
+             restaurantName: String!,
+             foodSubtotal: Float!,
+             deliveryDistance: Float!,
+             tipAmount: Float!): FoodDeliveryOrder
+}
+
+type FoodDeliveryOrder {
+    orderId: Int
+    customerName: String
+    restaurantName: String
+    foodSubtotal: Float
+    deliveryDistance: Float
+    deliveryFee: Float
+    tipAmount: Float
+    totalCost: Float
+}

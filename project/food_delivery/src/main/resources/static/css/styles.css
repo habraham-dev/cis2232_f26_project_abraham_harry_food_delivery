@@ -42,12 +42,18 @@ nav, .nav, .navbar {
     position: sticky !important;
 }
 
+/* Issue#8 20261211 Harry Abraham - menu text changed from dark red to the
+   gold text color (same as the footer) so it can be read on the dark red bar */
 .navbar-brand, .navbar-brand:hover {
-    color: var(--main-color-primary);
+    color: var(--main-color-text);
 }
 
-.navbar-nav .nav-link.active, .navbar-nav, .nav-link.show, .nav-link, .nav-link:hover, .dropdown-toggle, .navbar-nav .nav-link.show {
-    color: var(--main-color-primary);
+.navbar-nav .nav-link.active, .navbar-nav, .nav-link.show, .nav-link, .dropdown-toggle, .navbar-nav .nav-link.show {
+    color: var(--main-color-text);
+}
+
+.nav-link:hover, .nav-link:focus, .navbar-nav .nav-link.active:hover {
+    color: var(--main-color-bright);
 }
 
 .cd {

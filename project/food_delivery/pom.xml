@@ -100,6 +100,21 @@
             <version>2.3.2</version>
             <type>jar</type>
         </dependency>
+
+        <!-- Issue#7 Sprint 4: Swagger (OpenAPI) for the Jersey REST services.
+             Builds the API description at /api/openapi.json for swagger-ui.html -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-jaxrs2</artifactId>
+            <version>2.1.1</version>
+        </dependency>
+
+        <!-- Issue#7 Sprint 4: GraphQL (view / add orders at /api/graphql) -->
+        <dependency>
+            <groupId>com.graphql-java</groupId>
+            <artifactId>graphql-java</artifactId>
+            <version>16.2</version>
+        </dependency>
     </dependencies>
 
     <build>

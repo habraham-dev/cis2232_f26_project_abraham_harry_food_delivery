@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- Assignment 4 20261211 Harry Abraham - Meal lookup page that calls an external API (TheMealDB) -->
+<!-- Based on the class example externalapi/weather.html -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head">
+    <title id="pageTitle">Meal Lookup</title>
+</head>
+<body>
+<style>
+    .meal-search {
+        display: inline-block;
+        padding: 12px 20px !important;
+    }
+    .meal-search label {
+        font-weight: bold;
+        margin-right: 8px;
+    }
+    .meal-search input[type=text] {
+        width: 240px;
+        padding: 4px 8px;
+    }
+    .meal-message {
+        display: inline-block;
+        color: #F00;
+        font-weight: bold;
+    }
+    .meal-card {
+        display: inline-block;
+        width: 760px;
+        max-width: 95%;
+        text-align: left !important;
+        padding: 16px 20px !important;
+        margin-bottom: 20px;
+    }
+    .meal-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    .meal-details {
+        flex: 1;
+    }
+    .meal-card img {
+        width: 220px;
+        border-radius: 8px;
+    }
+    .meal-name {
+        color: #770711;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    .meal-card th {
+        width: 130px;
+        vertical-align: top;
+        padding: 4px 8px 4px 0 !important;
+    }
+    .meal-card td {
+        vertical-align: top;
+        padding: 4px 0 !important;
+    }
+    .meal-instructions {
+        white-space: pre-line;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+</style>
+
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<div class="container has-text-centered">
+    <h2 class="title is-2">Meal Lookup</h2>
+    <p>Type a meal name. The app asks the free meal API <b>TheMealDB</b> and shows what it sends back.</p>
+
+    <form th:action="@{/meal/submit}" th:object="${externalApiEntity}" method="post" class="wbb meal-search">
+        <label for="input">Meal name</label>
+        <input type="text" th:field="*{input}" placeholder="example: pizza"/>
+        <button type="submit" class="button">Search</button>
+    </form>
+    <br/><br/>
+
+    <p th:if="${externalApiEntity.message != null}" class="wbb meal-message" th:text="${externalApiEntity.message}"></p>
+
+    <p th:if="${not #lists.isEmpty(externalApiEntity.meals)}">
+        Meals found: <b th:text="${#lists.size(externalApiEntity.meals)}"></b>
+    </p>
+
+    <!-- One box for each meal, showing every attribute -->
+    <div th:each="meal : ${externalApiEntity.meals}" class="wbb meal-card">
+        <div class="meal-top">
+        <div class="meal-details">
+        <h3 class="meal-name" th:text="${meal.mealName}"></h3>
+        <table>
+            <tr>
+                <th>Meal ID</th>
+                <td th:text="${meal.idMeal}"></td>
+            </tr>
+            <tr>
+                <th>Category</th>
+                <td th:text="${meal.category}"></td>
+            </tr>
+            <tr>
+                <th>Cuisine</th>
+                <td th:text="${meal.cuisine}"></td>
+            </tr>
+            <tr>
+                <th>Tags</th>
+                <td th:text="${#strings.isEmpty(meal.tags)} ? 'none' : ${meal.tags}"></td>
+            </tr>
+            <tr>
+                <th>Ingredients</th>
+                <td>
+                    <ul>
+                        <li th:each="ingredient : ${meal.ingredients}" th:text="${ingredient}"></li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <th>Video</th>
+                <td>
+                    <a th:if="${!#strings.isEmpty(meal.youtubeUrl)}" th:href="${meal.youtubeUrl}" target="_blank" th:text="${meal.youtubeUrl}"></a>
+                    <span th:if="${#strings.isEmpty(meal.youtubeUrl)}">none</span>
+                </td>
+            </tr>
+            <tr>
+                <th>Recipe source</th>
+                <td>
+                    <a th:if="${!#strings.isEmpty(meal.sourceUrl)}" th:href="${meal.sourceUrl}" target="_blank" th:text="${meal.sourceUrl}"></a>
+                    <span th:if="${#strings.isEmpty(meal.sourceUrl)}">none</span>
+                </td>
+            </tr>
+        </table>
+        </div>
+        <img th:if="${!#strings.isEmpty(meal.imageUrl)}" th:src="${meal.imageUrl}" th:alt="${meal.mealName}"/>
+        </div>
+        <p><b>Instructions</b></p>
+        <p class="meal-instructions" th:text="${meal.instructions}"></p>
+    </div>
+</div>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

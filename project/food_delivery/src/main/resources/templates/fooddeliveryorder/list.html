@@ -1,55 +1,83 @@
 <!DOCTYPE html>
 <!-- Issue#6 List page for food delivery orders (based on class example ticketorder/list.html) -->
+<!-- Issue#8 20261210 Harry Abraham - Added search by customer/restaurant and improved the table formatting -->
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="fragments/head :: head">
     <title id="pageTitle">Food Delivery Orders</title>
 </head>
 <body>
+<style>
+    .order-search {
+        display: inline-block;
+        padding: 10px 16px !important;
+    }
+    .order-search label {
+        font-weight: bold;
+        margin-left: 8px;
+    }
+    .order-search input[type=text] {
+        width: 180px;
+        padding: 4px 8px;
+    }
+    .order-table {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .order-table th, .order-table td {
+        padding: 8px 14px !important;
+        vertical-align: middle;
+    }
+    .order-table th {
+        border-bottom: 2px solid #770711;
+    }
+    .order-table .order-amount {
+        text-align: right;
+        white-space: nowrap;
+    }
+    .order-table .order-options {
+        text-align: center;
+        white-space: nowrap;
+    }
+</style>
+
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 <div class="container has-text-centered">
     <h2 class="title is-2">Food Delivery Orders</h2>
 
-    <p><a class="button" th:href="@{/fooddeliveryorder/add}">Add Order</a></p>
-    <br></br>
+    <!-- Issue#8 Search by customer name and/or restaurant name -->
+    <form th:action="@{/fooddeliveryorder/search}" th:object="${foodDeliveryOrder}" method="post" class="wbb order-search">
+        <label for="customerName">Customer</label>
+        <input type="text" th:field="*{customerName}"/>
+        <label for="restaurantName">Restaurant</label>
+        <input type="text" th:field="*{restaurantName}"/>
+        <button type="submit" class="button">Search</button>
+        <a class="button" th:href="@{/fooddeliveryorder}">Show All</a>
+    </form>
 
-    <table class="wbb centered">
+    <p style="margin:10px 0"><a class="button" th:href="@{/fooddeliveryorder/add}">Add Order</a></p>
+
+    <table class="wbb centered order-table">
         <tr>
             <th>ID</th>
-            <th class="a"></th>
             <th>Customer</th>
-            <th class="a"></th>
             <th>Restaurant</th>
-            <th class="a"></th>
-            <th>Food Subtotal</th>
-            <th class="a"></th>
-            <th>Distance (km)</th>
-            <th class="a"></th>
-            <th>Delivery Fee</th>
-            <th class="a"></th>
-            <th>Tip</th>
-            <th class="a"></th>
-            <th>Total Cost</th>
-            <th class="a"></th>
-            <th>Options</th>
+            <th class="order-amount">Food Subtotal</th>
+            <th class="order-amount">Distance (km)</th>
+            <th class="order-amount">Delivery Fee</th>
+            <th class="order-amount">Tip</th>
+            <th class="order-amount">Total Cost</th>
+            <th class="order-options">Options</th>
         </tr>
         <tr th:each="current : ${foodDeliveryOrders}">
             <td th:text="${current.orderId}"></td>
-            <td></td>
             <td th:text="${current.customerName}"></td>
-            <td></td>
             <td th:text="${current.restaurantName}"></td>
-            <td></td>
-            <td th:text="${#numbers.formatCurrency(current.foodSubtotal)}"></td>
-            <td></td>
-            <td th:text="${#numbers.formatDecimal(current.deliveryDistance, 1, 2)}"></td>
-            <td></td>
-            <td th:text="${#numbers.formatCurrency(current.deliveryFee)}"></td>
-            <td></td>
-            <td th:text="${#numbers.formatCurrency(current.tipAmount)}"></td>
-            <td></td>
-            <td th:text="${#numbers.formatCurrency(current.totalCost)}"></td>
-            <td></td>
-            <td class="centered2">
+            <td class="order-amount" th:text="${#numbers.formatCurrency(current.foodSubtotal)}"></td>
+            <td class="order-amount" th:text="${#numbers.formatDecimal(current.deliveryDistance, 1, 2)}"></td>
+            <td class="order-amount" th:text="${#numbers.formatCurrency(current.deliveryFee)}"></td>
+            <td class="order-amount" th:text="${#numbers.formatCurrency(current.tipAmount)}"></td>
+            <td class="order-amount" th:text="${#numbers.formatCurrency(current.totalCost)}"></td>
+            <td class="order-options">
                 <a th:href="@{/fooddeliveryorder/edit/{id}(id=${current.orderId})}">
                     <span class="icon"><i class="fas fa-edit" title="Edit"></i></span>
                 </a>
@@ -58,8 +86,11 @@
                 </a>
             </td>
         </tr>
+        <tr th:if="${#lists.isEmpty(foodDeliveryOrders)}">
+            <td colspan="9">No orders found.</td>
+        </tr>
     </table>
-    <br></br>
+    <br/>
     <p class="wbb" style="display:inline-block">Total: <b><span th:text="${#lists.size(foodDeliveryOrders)}"></span></b> orders.</p>
 </div>
 <footer th:replace="fragments/footer :: footer"></footer>

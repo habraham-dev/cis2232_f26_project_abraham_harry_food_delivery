@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Issue#7 GraphQL client page: sends a query or mutation to /api/graphql and shows the answer -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head">
+    <title id="pageTitle">GraphQL</title>
+</head>
+<body>
+<style scoped="scoped">
+    .gql-box { display: inline-block; text-align: left !important; width: 700px; max-width: 95%; }
+    .gql-box textarea { width: 100%; height: 220px; font-family: monospace; font-size: 14px; }
+    .gql-box pre { white-space: pre-wrap; word-break: break-all; min-height: 80px; max-height: 400px; overflow: auto; }
+    .gql-box button { margin: 4px 4px 8px 0; }
+</style>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<div class="container has-text-centered">
+    <h2 class="title is-2">GraphQL - View / Add Orders</h2>
+    <div class="wbb gql-box">
+        <p>Sends your query to <b>POST /api/graphql</b>. Pick an example or type your own.</p>
+        <button type="button" onclick="useExample('all')">Example: view all orders</button>
+        <button type="button" onclick="useExample('one')">Example: view one order</button>
+        <button type="button" onclick="useExample('add')">Example: add an order</button>
+        <textarea id="query"></textarea>
+        <button type="button" onclick="runQuery()"><b>Run</b></button>
+        <p><b>Result:</b></p>
+        <pre id="result"></pre>
+    </div>
+</div>
+<footer th:replace="fragments/footer :: footer"></footer>
+<script>
+    var examples = {
+        all: "query {\n  orders {\n    orderId\n    customerName\n    restaurantName\n    totalCost\n  }\n}",
+        one: "query {\n  order(orderId: 1) {\n    orderId\n    customerName\n    restaurantName\n    foodSubtotal\n    deliveryDistance\n    deliveryFee\n    tipAmount\n    totalCost\n  }\n}",
+        add: "mutation {\n  addOrder(customerName: \"Harry\", restaurantName: \"Pizza Delight\",\n           foodSubtotal: 25.0, deliveryDistance: 4.0, tipAmount: 3.0) {\n    orderId\n    deliveryFee\n    totalCost\n  }\n}"
+    };
+
+    function useExample(name) {
+        document.getElementById("query").value = examples[name];
+    }
+
+    function runQuery() {
+        var resultArea = document.getElementById("result");
+        resultArea.textContent = "Running...";
+        fetch("/api/graphql", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({query: document.getElementById("query").value})
+        })
+            .then(function (response) {
+                return response.text();
+            })
+            .then(function (text) {
+                try {
+                    resultArea.textContent = JSON.stringify(JSON.parse(text), null, 2);
+                } catch (e) {
+                    resultArea.textContent = text;
+                }
+            })
+            .catch(function (error) {
+                resultArea.textContent = "Error: " + error;
+            });
+    }
+
+    useExample("all");
+</script>
+</body>
+</html>

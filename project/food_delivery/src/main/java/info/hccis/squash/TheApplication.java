@@ -8,7 +8,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 //public class TheApplication extends SpringBootServletInitializer{
 public class TheApplication{
 
-	public static void main(String[] args) {
+   	public static void main(String[] args) {
 		SpringApplication.run(TheApplication.class, args);
 	}
 

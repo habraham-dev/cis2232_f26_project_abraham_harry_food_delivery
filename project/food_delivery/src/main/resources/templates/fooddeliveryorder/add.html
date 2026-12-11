@@ -1,46 +1,94 @@
 <!DOCTYPE html>
 <!-- Issue#6 Add/Edit page for food delivery orders (based on class example ticketorder/add.html) -->
+<!-- Issue#8 20261210 Harry Abraham - Show business rule errors and improved the form formatting -->
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="fragments/head :: head">
     <title id="pageTitle">Add/Edit Order</title>
 </head>
 <body>
+<style>
+    .order-form {
+        display: inline-block;
+        text-align: left !important;
+        padding: 12px 20px !important;
+    }
+    .order-form .order-row {
+        display: flex;
+        align-items: center;
+        margin-top: 12px;
+    }
+    .order-form label {
+        width: 190px;
+        font-weight: bold;
+    }
+    .order-form input[type=text], .order-form input[type=number] {
+        width: 260px;
+        padding: 4px 8px;
+    }
+    .order-form p.cd {
+        margin-left: 198px;
+    }
+    .order-errors {
+        background-color: #fff;
+        border: 2px solid #F00;
+        border-radius: 8px;
+        padding: 8px 14px;
+    }
+    .order-buttons {
+        margin-top: 24px;
+        text-align: center;
+    }
+</style>
+
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 <div class="container has-text-centered">
     <h2 class="title is-2" th:if="${foodDeliveryOrder.orderId != null}">Edit Order</h2>
     <h2 class="title is-2" th:if="${foodDeliveryOrder.orderId == null}">Add Order</h2>
 
-    <form th:action="@{/fooddeliveryorder/submit}" method="post" class="wbb" style="display:inline-block;text-align:left!important">
+    <form th:action="@{/fooddeliveryorder/submit}" method="post" class="wbb order-form">
+
+        <!-- Issue#8 Show any business validation issues -->
+        <ul class="order-errors" th:if="${not #lists.isEmpty(businessValidationErrors)}">
+            <li class="cd" th:each="businessValidationError : ${businessValidationErrors}" th:text="${businessValidationError}"></li>
+        </ul>
 
         <!-- Hidden id: empty for Add (new row), filled for Edit (update existing row) -->
-        <input class="hidden" hidden="hidden" type="text" readonly="readonly" th:field="${foodDeliveryOrder.orderId}"></input>
+        <input class="hidden" hidden="hidden" type="text" readonly="readonly" th:field="${foodDeliveryOrder.orderId}"/>
 
-        <p><label>Customer Name: </label>
-            <input type="text" th:field="${foodDeliveryOrder.customerName}"></input>
-        </p>
+        <div class="order-row">
+            <label for="customerName">Customer Name:</label>
+            <input type="text" th:field="${foodDeliveryOrder.customerName}"/>
+        </div>
         <p class="cd" th:if="${#fields.hasErrors('${foodDeliveryOrder.customerName}')}" th:errors="${foodDeliveryOrder.customerName}"></p>
 
-        <p><label>Restaurant Name: </label>
-            <input type="text" th:field="${foodDeliveryOrder.restaurantName}"></input>
-        </p>
+        <div class="order-row">
+            <label for="restaurantName">Restaurant Name:</label>
+            <input type="text" th:field="${foodDeliveryOrder.restaurantName}"/>
+        </div>
         <p class="cd" th:if="${#fields.hasErrors('${foodDeliveryOrder.restaurantName}')}" th:errors="${foodDeliveryOrder.restaurantName}"></p>
 
-        <p><label>Food Subtotal ($): </label>
-            <input type="number" step="0.01" min="0" th:field="${foodDeliveryOrder.foodSubtotal}"></input>
-        </p>
+        <div class="order-row">
+            <label for="foodSubtotal">Food Subtotal ($):</label>
+            <input type="number" step="0.01" th:field="${foodDeliveryOrder.foodSubtotal}"/>
+        </div>
         <p class="cd" th:if="${#fields.hasErrors('${foodDeliveryOrder.foodSubtotal}')}" th:errors="${foodDeliveryOrder.foodSubtotal}"></p>
 
-        <p><label>Delivery Distance (km): </label>
-            <input type="number" step="0.01" min="0" th:field="${foodDeliveryOrder.deliveryDistance}"></input>
-        </p>
+        <div class="order-row">
+            <label for="deliveryDistance">Delivery Distance (km):</label>
+            <input type="number" step="0.01" th:field="${foodDeliveryOrder.deliveryDistance}"/>
+        </div>
         <p class="cd" th:if="${#fields.hasErrors('${foodDeliveryOrder.deliveryDistance}')}" th:errors="${foodDeliveryOrder.deliveryDistance}"></p>
 
-        <p><label>Tip Amount ($): </label>
-            <input type="number" step="0.01" min="0" th:field="${foodDeliveryOrder.tipAmount}"></input>
-        </p>
+        <div class="order-row">
+            <label for="tipAmount">Tip Amount ($):</label>
+            <input type="number" step="0.01" th:field="${foodDeliveryOrder.tipAmount}"/>
+        </div>
         <p class="cd" th:if="${#fields.hasErrors('${foodDeliveryOrder.tipAmount}')}" th:errors="${foodDeliveryOrder.tipAmount}"></p>
 
-        <button style="display:block;margin-top:24px!important" class="centered">Submit</button>
+        <div class="order-buttons">
+            <button type="submit" class="button">Submit</button>
+            <a class="button" th:href="@{/fooddeliveryorder}">Cancel</a>
+        </div>
     </form>
 </div>
 <footer th:replace="fragments/footer :: footer"></footer>

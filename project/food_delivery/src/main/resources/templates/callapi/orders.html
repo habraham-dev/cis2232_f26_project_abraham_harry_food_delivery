@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- Issue#7 Client page that calls the Food Delivery REST API (based on class example callapi/pirate.html) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head">
+    <title id="pageTitle">Order API Client</title>
+</head>
+<body>
+<style scoped="scoped">
+    .api-box { display: inline-block; text-align: left !important; width: 520px; max-width: 95%; margin-bottom: 16px; }
+    .api-box label { display: inline-block; width: 150px; margin-right: 8px; }
+    .api-box input[type=text], .api-box input[type=number] { width: 220px; margin-bottom: 6px; }
+    .api-box button { margin-top: 8px; }
+    .api-result pre { white-space: pre-wrap; word-break: break-all; max-height: 300px; overflow: auto; }
+</style>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<div class="container has-text-centered">
+    <h2 class="title is-2">Order API Client</h2>
+    <p class="wbb" style="display:inline-block">
+        This page calls the REST API at <b th:text="${ordersUrl}">/api/FoodDeliveryOrderService/orders</b>
+        the same way another program would, and shows the HTTP status code and response.
+    </p>
+    <br></br><br></br>
+
+    <!-- Message (example: no order id entered) -->
+    <p th:if="${message != null}" class="wbb" style="display:inline-block;color:#F00;font-weight:bold" th:text="${message}"></p>
+
+    <!-- Result of the last call -->
+    <div th:if="${result != null}" class="wbb api-box api-result">
+        <h4 class="title is-4">Result</h4>
+        <p><b>Request:</b> <span th:text="${request}"></span></p>
+        <p><b>HTTP status code:</b> <span th:text="${result.status}"></span></p>
+        <p><b>Response body:</b></p>
+        <pre th:text="${result.body}"></pre>
+    </div>
+    <br></br>
+
+    <table th:if="${orders != null and !orders.isEmpty()}" class="wbb centered">
+        <tr>
+            <th>ID</th>
+            <th class="a"></th>
+            <th>Customer</th>
+            <th class="a"></th>
+            <th>Restaurant</th>
+            <th class="a"></th>
+            <th>Food Subtotal</th>
+            <th class="a"></th>
+            <th>Distance (km)</th>
+            <th class="a"></th>
+            <th>Delivery Fee</th>
+            <th class="a"></th>
+            <th>Tip</th>
+            <th class="a"></th>
+            <th>Total Cost</th>
+        </tr>
+        <tr th:each="current : ${orders}">
+            <td th:text="${current.orderId}"></td>
+            <td></td>
+            <td th:text="${current.customerName}"></td>
+            <td></td>
+            <td th:text="${current.restaurantName}"></td>
+            <td></td>
+            <td th:text="${#numbers.formatCurrency(current.foodSubtotal)}"></td>
+            <td></td>
+            <td th:text="${#numbers.formatDecimal(current.deliveryDistance, 1, 2)}"></td>
+            <td></td>
+            <td th:text="${#numbers.formatCurrency(current.deliveryFee)}"></td>
+            <td></td>
+            <td th:text="${#numbers.formatCurrency(current.tipAmount)}"></td>
+            <td></td>
+            <td th:text="${#numbers.formatCurrency(current.totalCost)}"></td>
+        </tr>
+    </table>
+    <br></br>
+
+    <!-- 1. Get all -->
+    <div class="wbb api-box">
+        <h4 class="title is-4">1. Get all orders (GET)</h4>
+        <form th:action="@{/callapi/orders/getall}" th:object="${clientInput}" method="post">
+            <button type="submit">Get all</button>
+        </form>
+    </div>
+    <br></br>
+
+    <!-- 2. Get one -->
+    <div class="wbb api-box">
+        <h4 class="title is-4">2. Get one order (GET)</h4>
+        <form th:action="@{/callapi/orders/getone}" th:object="${clientInput}" method="post">
+            <label>Order ID: </label>
+            <input type="number" th:field="*{orderId}"></input>
+            <br></br>
+            <button type="submit">Get one</button>
+        </form>
+    </div>
+    <br></br>
+
+    <!-- 3. Add -->
+    <div class="wbb api-box">
+        <h4 class="title is-4">3. Add an order (POST)</h4>
+        <p>Leave a field blank or type a negative number to test the 400 Bad Request.</p>
+        <form th:action="@{/callapi/orders/add}" th:object="${clientInput}" method="post">
+            <label>Customer Name: </label>
+            <input type="text" th:field="*{customerName}"></input>
+            <br></br>
+            <label>Restaurant Name: </label>
+            <input type="text" th:field="*{restaurantName}"></input>
+            <br></br>
+            <label>Food Subtotal ($): </label>
+            <input type="number" step="0.01" th:field="*{foodSubtotal}"></input>
+            <br></br>
+            <label>Distance (km): </label>
+            <input type="number" step="0.01" th:field="*{deliveryDistance}"></input>
+            <br></br>
+            <label>Tip ($): </label>
+            <input type="number" step="0.01" th:field="*{tipAmount}"></input>
+            <br></br>
+            <button type="submit">Add</button>
+        </form>
+    </div>
+    <br></br>
+
+    <!-- 4. Delete (secured) -->
+    <div class="wbb api-box">
+        <h4 class="title is-4">4. Delete an order (DELETE - secured)</h4>
+        <p>Tick the box to get a JWT token first and send it. Untick it to see the 401 Unauthorized.</p>
+        <form th:action="@{/callapi/orders/delete}" th:object="${clientInput}" method="post">
+            <label>Order ID: </label>
+            <input type="number" th:field="*{orderId}"></input>
+            <br></br>
+            <label>Send a valid token: </label>
+            <input type="checkbox" th:field="*{sendToken}"></input>
+            <br></br>
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+    <br></br>
+</div>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>
