@@ -133,3 +133,8 @@ Menu **API > Meal Lookup (A4)** (`/meal`). The user types a meal name (example: 
 
 Code: `ExternalApiController`, `MealApiProcessor` (calls the API and reads the JSON), `Meal` and `ExternalApiEntity`, page `templates/externalapi/meal.html`.
 
+
+### Video Review ###
+[Click here to view video review](https://1drv.ms/f/c/1572dd790749347f/IgAvCqd-sSNpQbKpBkGhgTBPAaQOv-4Ylt2Y67w6QEcAtY4?e=BfHlSr)
+
+The video shows Sprint 4 (REST API, Postman, Swagger, GraphQL, OAuth, unit tests), Sprint 5 (business rules, search, Javadoc) and Assignment 4 (TheMealDB meal lookup).
